@@ -1,15 +1,14 @@
 from dotenv import load_dotenv
 import os
 
-
 load_dotenv()
 
 DB_CONFIG = {
-    "host": os.getenv("POSTGRES_HOST"),
-    "port": os.getenv("POSTGRES_PORT"),
-    "user": os.getenv("POSTGRES_USER"),
-    "password": os.getenv("POSTGRES_PASSWORD"),
-    "dbname": os.getenv("POSTGRES_DB")
+    "host": os.getenv("POSTGRES_HOST", "postgres"),
+    "port": int(os.getenv("POSTGRES_PORT", "5432")),
+    "user": os.getenv("POSTGRES_USER", "postgres"),
+    "password": os.getenv("POSTGRES_PASSWORD", "password"),
+    "dbname": os.getenv("POSTGRES_DB", "images_db"),
 }
 
 FILE_EXTENSIONS = ["jpg", "jpeg", "png", "gif"]

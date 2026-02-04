@@ -3,8 +3,7 @@ services:
     image: postgres:17
     container_name: postgres_ih
     env_file: .env
-    ports:
-      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./backups:/backups
