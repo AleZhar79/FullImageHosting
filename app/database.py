@@ -1,6 +1,4 @@
 import logging
-from datetime import datetime
-import os
 
 import psycopg
 from psycopg import Connection
@@ -42,6 +40,18 @@ def fetch_query(query, params=None):
         logger.error(f'Failed to execute query: {e}')
         raise
 
+def fetch_one(query, params=None):
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query, params)
+                result = cur.fetchone()
+                logger.info(f"Query {query} executed successfully. Params: {params}. result: {result}")
+                return result
+    except Exception as e:
+        logger.error(f'Failed to execute query: {e}')
+        raise
+
 
 def init_tables():
     query = """CREATE TABLE IF NOT EXISTS images (
@@ -76,6 +86,27 @@ def delete_metadata(filename):
     log_fail = "Failed to delete metadata"
     execute_query(query, log_success, log_fail, (filename,))
 
+def delete_metadata_by_id(image_id: int) -> str:
+    query = """
+        DELETE FROM images WHERE id = %s
+        RETURNING filename
+    """
+    log_success = "Metadata deleted successfully"
+    log_fail = "Failed to delete metadata"
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query, (image_id,))
+                result = cur.fetchone()
+                if not result:
+                    raise Exception("Image not found")
+                conn.commit()
+                logger.info(log_success)
+                return result[0]
+    except Exception as e:
+        logger.error(log_fail, e)
+        raise
+
 def get_images_metadata(page=1, page_size=10) -> list:
     offset = (page - 1) * page_size
     query = """
@@ -84,6 +115,13 @@ def get_images_metadata(page=1, page_size=10) -> list:
         LIMIT %s OFFSET %s;
     """
     return fetch_query(query, (page_size, offset))
+
+def get_images_count() -> int:
+    query = """
+        SELECT COUNT(*) FROM images
+    """
+    result = fetch_one(query)
+    return result[0] if result else 0
 
 def get_image_metadata(filename) -> list:
     query = """
