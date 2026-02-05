@@ -28,3 +28,16 @@ docker exec -t postgres_ih /backup.sh
 
 ```bash
 docker compose up --build
+## Доступные страницы
+
+- Загрузка изображений: http://localhost/
+- Список изображений: http://localhost/images-list
+
+## Восстановление базы данных
+
+docker exec -i postgres_ih psql -U postgres images_db < backups/backup_YYYY-MM-DD_HHMMSS.sql
+## Восстановление базы данных
+
+docker exec -i postgres_ih psql -U postgres images_db < backups/backup_YYYY-MM-DD_HHMMSS.sql
+Ограничение размера загружаемых файлов настраивается в nginx.conf (client_max_body_size).
+
